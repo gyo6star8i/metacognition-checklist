@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 메타인지 수준 점검하기</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 740px;
+    }
+
+    /* ── 캡처 영역 ── */
+    #capture-area {
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px 40px 32px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    /* 헤더 */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+
+    .header-bar {
+      width: 5px;
+      height: 36px;
+      background: #f5a623;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #1a1a2e;
+      line-height: 1.3;
+    }
+
+    .header h1 span {
+      font-weight: 500;
+      color: #444;
+    }
+
+    .hand-icon {
+      font-size: 2rem;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: #888;
+      margin-left: 19px;
+      margin-bottom: 22px;
+    }
+
+    /* 학번 / 이름 입력 */
+    .student-info {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .student-info label {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #555;
+      gap: 5px;
+    }
+
+    .student-info input {
+      padding: 9px 12px;
+      border: 1.5px solid #d0d8e8;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color .2s;
+      background: #f9fbfd;
+    }
+
+    .student-info input:focus {
+      border-color: #4a90d9;
+      background: #fff;
+    }
+
+    /* 체크리스트 항목 */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      border: 1px solid #e4eaf2;
+      border-radius: 0;
+      transition: background .15s;
+      user-select: none;
+    }
+
+    .item:first-child { border-radius: 10px 10px 0 0; }
+    .item:last-child  { border-radius: 0 0 10px 10px; }
+
+    .item:nth-child(even) { background: #f4f7fc; }
+    .item:nth-child(odd)  { background: #fff; }
+
+    .item:hover { background: #eaf1fb; }
+    .item.checked { background: #ddeeff !important; }
+
+    .checkbox {
+      width: 28px;
+      height: 28px;
+      border: 2px solid #93b4d8;
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: transparent;
+      background: #fff;
+      transition: all .2s;
+    }
+
+    .item.checked .checkbox {
+      background: #2e86de;
+      border-color: #2e86de;
+      color: #fff;
+    }
+
+    .item-text {
+      font-size: 1rem;
+      color: #2c2c3e;
+      line-height: 1.4;
+    }
+
+    /* 점수 안내 */
+    .score-guide {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .score-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: #2a7a5a;
+      font-weight: 500;
+    }
+
+    .score-badge::before {
+      content: '✓';
+      font-weight: 700;
+    }
+
+    /* 결과 카드 */
+    #result-card {
+      margin-top: 22px;
+      padding: 22px 24px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      display: none;
+      animation: fadeIn .3s ease;
+    }
+
+    @keyframes fadeIn { from { opacity:0; transform: translateY(-6px); } to { opacity:1; transform: translateY(0); } }
+
+    #result-card.show { display: block; }
+
+    #result-card.level-1 { background: #fff5e6; border-color: #f5a623; }
+    #result-card.level-2 { background: #eaf4ff; border-color: #4a90d9; }
+    #result-card.level-3 { background: #e8f9f1; border-color: #27ae60; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .result-icon { font-size: 1.6rem; }
+
+    .result-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1a1a2e;
+    }
+
+    .result-sub {
+      font-size: 0.9rem;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .result-student {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #ccc;
+    }
+
+    .result-count {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-right: 4px;
+    }
+
+    .level-1 .result-count { color: #e07b00; }
+    .level-2 .result-count { color: #2e86de; }
+    .level-3 .result-count { color: #27ae60; }
+
+    /* 버튼 그룹 */
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px 0;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .1s, opacity .2s;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2e86de, #1a5fa8);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(46,134,222,0.35);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #27ae60, #1a7a45);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(39,174,96,0.35);
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-reset {
+      background: #f0f0f0;
+      color: #666;
+      flex: 0 0 auto;
+      padding: 13px 20px;
+    }
+
+    /* 저장 상태 메시지 */
+    #save-msg {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #27ae60;
+      height: 20px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- 캡처 대상 영역 -->
+  <div id="capture-area">
+
+    <div class="header">
+      <div class="header-bar"></div>
+      <h1>나의 메타인지 수준 점검하기 <span>(자기점검 체크리스트)</span></h1>
+      <div class="hand-icon">👆</div>
+    </div>
+    <p class="subtitle">다음 항목에 솔직하게 체크해 보세요</p>
+
+    <!-- 학번 / 이름 -->
+    <div class="student-info">
+      <label>
+        학번
+        <input type="text" id="student-id" placeholder="예) 20241234" maxlength="20" />
+      </label>
+      <label>
+        이름
+        <input type="text" id="student-name" placeholder="이름을 입력하세요" maxlength="20" />
+      </label>
+    </div>
+
+    <!-- 체크리스트 -->
+    <div class="checklist" id="checklist">
+      <div class="item" data-index="0">
+        <div class="checkbox">✓</div>
+        <span class="item-text">공부하기 전에 오늘 목표를 구체적으로 정한다</span>
+      </div>
+      <div class="item" data-index="1">
+        <div class="checkbox">✓</div>
+        <span class="item-text">공부하면서 '내가 이걸 정말 이해했는가?'를 스스로 확인한다</span>
+      </div>
+      <div class="item" data-index="2">
+        <div class="checkbox">✓</div>
+        <span class="item-text">시험 점수를 미리 예상해보고 실제 점수와 비교해 본다</span>
+      </div>
+      <div class="item" data-index="3">
+        <div class="checkbox">✓</div>
+        <span class="item-text">틀린 문제의 이유를 분석하여 기록한다</span>
+      </div>
+      <div class="item" data-index="4">
+        <div class="checkbox">✓</div>
+        <span class="item-text">지난 공부 방법이 효과 있었는지 돌아보고 개선한다</span>
+      </div>
+    </div>
+
+    <!-- 결과 카드 -->
+    <div id="result-card">
+      <div class="result-header">
+        <div class="result-icon" id="result-icon"></div>
+        <div>
+          <div class="result-title" id="result-title"></div>
+        </div>
+        <div style="margin-left:auto; text-align:right;">
+          <span class="result-count" id="result-count"></span><span style="font-size:.9rem;color:#666;">/ 5개</span>
+        </div>
+      </div>
+      <div class="result-sub" id="result-sub"></div>
+      <div class="result-student" id="result-student"></div>
+    </div>
+
+  </div>
+  <!-- /capture-area -->
+
+  <!-- 버튼 (캡처 제외) -->
+  <div class="btn-group">
+    <button class="btn btn-primary" id="btn-result" onclick="showResult()">결과 보기</button>
+    <button class="btn btn-secondary" id="btn-save" onclick="saveImage()" disabled>이미지 저장</button>
+    <button class="btn btn-reset" onclick="resetAll()">초기화</button>
+  </div>
+  <div id="save-msg"></div>
+
+</div>
+
+<script>
+  // 체크 토글
+  document.querySelectorAll('.item').forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('checked');
+      // 결과 카드 숨기기 (재확인 유도)
+      document.getElementById('result-card').classList.remove('show');
+      document.getElementById('btn-save').disabled = true;
+      document.getElementById('save-msg').textContent = '';
+    });
+  });
+
+  function getCheckedCount() {
+    return document.querySelectorAll('.item.checked').length;
+  }
+
+  function showResult() {
+    const count = getCheckedCount();
+    const sid   = document.getElementById('student-id').value.trim();
+    const sname = document.getElementById('student-name').value.trim();
+
+    const card  = document.getElementById('result-card');
+    const icon  = document.getElementById('result-icon');
+    const title = document.getElementById('result-title');
+    const sub   = document.getElementById('result-sub');
+    const cnt   = document.getElementById('result-count');
+    const stud  = document.getElementById('result-student');
+
+    card.className = 'result-card show';
+    cnt.textContent = count;
+
+    if (count <= 2) {
+      card.classList.add('level-1');
+      icon.textContent  = '📚';
+      title.textContent = '메타인지 훈련이 필요합니다';
+      sub.textContent   = '자신의 학습 과정을 점검하는 습관을 길러보세요. 작은 실천부터 시작해 보면 큰 변화가 생깁니다.';
+    } else if (count <= 4) {
+      card.classList.add('level-2');
+      icon.textContent  = '💪';
+      title.textContent = '양호하나 꾸준한 연습이 중요합니다';
+      sub.textContent   = '메타인지 능력이 발달하고 있습니다! 체크되지 않은 항목을 중심으로 꾸준히 연습해 보세요.';
+    } else {
+      card.classList.add('level-3');
+      icon.textContent  = '🌟';
+      title.textContent = '훌륭한 메타인지 학습자입니다';
+      sub.textContent   = '스스로의 학습을 잘 점검하고 조절하고 있습니다. 이 습관을 계속 유지하세요!';
+    }
+
+    const info = [];
+    if (sid)   info.push(`학번: ${sid}`);
+    if (sname) info.push(`이름: ${sname}`);
+    stud.textContent = info.length ? info.join('　|　') : '';
+    stud.style.display = info.length ? 'block' : 'none';
+
+    document.getElementById('btn-save').disabled = false;
+  }
+
+  function saveImage() {
+    const area = document.getElementById('capture-area');
+    const msg  = document.getElementById('save-msg');
+
+    // 입력창 값을 data attribute에 저장 후 span으로 교체 (html2canvas 입력값 렌더 이슈 대응)
+    const sidInput   = document.getElementById('student-id');
+    const snameInput = document.getElementById('student-name');
+
+    msg.textContent = '저장 중...';
+    msg.style.color = '#888';
+
+    html2canvas(area, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      onclone: (doc) => {
+        // 복사된 DOM에서 input 값을 visible하게 유지
+        doc.getElementById('student-id').value   = sidInput.value;
+        doc.getElementById('student-name').value = snameInput.value;
+      }
+    }).then(canvas => {
+      const link = document.createElement('a');
+      const sid   = sidInput.value.trim() || '학번';
+      const sname = snameInput.value.trim() || '이름';
+      link.download = `메타인지_체크리스트_${sid}_${sname}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      msg.textContent = '✓ 이미지가 저장되었습니다!';
+      msg.style.color = '#27ae60';
+      setTimeout(() => { msg.textContent = ''; }, 3000);
+    });
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.item').forEach(i => i.classList.remove('checked'));
+    document.getElementById('student-id').value   = '';
+    document.getElementById('student-name').value = '';
+    document.getElementById('result-card').className = 'result-card';
+    document.getElementById('btn-save').disabled = true;
+    document.getElementById('save-msg').textContent = '';
+  }
+</script>
+</body>
+</html>
