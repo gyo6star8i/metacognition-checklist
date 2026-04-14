@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 학습동기 성향은?</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #f5f7fa;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px 60px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      max-width: 760px;
+      width: 100%;
+      padding: 40px 40px 36px;
+    }
+
+    /* 제목 */
+    .title-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .title-bar .accent {
+      width: 5px;
+      height: 36px;
+      background: #e8b400;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .title-bar h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    /* 입력란 */
+    .info-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .info-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .info-field label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #444;
+      white-space: nowrap;
+    }
+    .info-field input {
+      flex: 1;
+      border: none;
+      border-bottom: 2px solid #ccc;
+      padding: 6px 4px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: transparent;
+    }
+    .info-field input:focus { border-color: #5ba4a4; }
+
+    /* 테이블 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+    }
+    thead th {
+      background: #8dbcbc;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 11px 14px;
+      text-align: center;
+    }
+    thead th:nth-child(2) { text-align: center; }
+
+    tbody tr { border-bottom: 1px solid #e8ecee; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:nth-child(odd)  { background: #fff; }
+    tbody tr:nth-child(even) { background: #f0f5f5; }
+
+    td {
+      padding: 13px 14px;
+      font-size: 0.93rem;
+      color: #333;
+      vertical-align: middle;
+    }
+    td:first-child {
+      text-align: center;
+      font-weight: 600;
+      color: #555;
+      width: 52px;
+    }
+    td:last-child {
+      text-align: center;
+      width: 90px;
+    }
+
+    /* O/X 버튼 */
+    .ox-group {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .ox-group input[type="radio"] { display: none; }
+    .ox-group label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 700;
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .ox-group label.o-label { color: #2a80b9; }
+    .ox-group label.x-label { color: #c0392b; }
+
+    .ox-group input[type="radio"].o-radio:checked + label.o-label {
+      background: #2a80b9;
+      border-color: #2a80b9;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(42,128,185,0.35);
+    }
+    .ox-group input[type="radio"].x-radio:checked + label.x-label {
+      background: #c0392b;
+      border-color: #c0392b;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(192,57,43,0.30);
+    }
+    .ox-group label:hover {
+      transform: scale(1.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    /* 구분선 */
+    .section-divider td {
+      background: #ddeaea !important;
+      font-size: 0.78rem;
+      color: #4a7a7a;
+      font-weight: 600;
+      text-align: center;
+      padding: 5px 14px;
+      letter-spacing: 0.05em;
+    }
+
+    /* 출처 */
+    .source {
+      font-size: 0.75rem;
+      color: #999;
+      text-align: right;
+      margin-top: 8px;
+      margin-bottom: 28px;
+    }
+
+    /* 제출 버튼 */
+    .btn-submit {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #5ba4a4, #3d7a7a);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-bottom: 24px;
+    }
+    .btn-submit:hover  { opacity: 0.9; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* 결과 영역 */
+    #result {
+      display: none;
+      border-radius: 12px;
+      overflow: hidden;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    .result-header {
+      padding: 18px 24px 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .result-body {
+      padding: 20px 24px 22px;
+      background: #fff;
+      border: 2px solid;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+    }
+    .result-scores {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .score-box {
+      flex: 1;
+      min-width: 120px;
+      border-radius: 10px;
+      padding: 14px 18px;
+      text-align: center;
+    }
+    .score-box .label { font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; }
+    .score-box .value { font-size: 1.9rem; font-weight: 800; }
+    .score-box .sub   { font-size: 0.75rem; margin-top: 2px; color: #777; }
+
+    .intrinsic-box { background: #e8f4fd; color: #1a6fa0; }
+    .extrinsic-box { background: #fdecea; color: #a01a1a; }
+
+    .result-type {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .result-desc {
+      font-size: 0.9rem;
+      color: #444;
+      line-height: 1.75;
+    }
+    .result-tips {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: #333;
+    }
+
+    /* 색상 테마 — 내재/외재/혼합 */
+    .theme-intrinsic .result-header { background: linear-gradient(135deg, #2a80b9, #1a5c8a); }
+    .theme-intrinsic .result-body   { border-color: #2a80b9; }
+    .theme-intrinsic .result-type   { color: #2a80b9; }
+    .theme-intrinsic .result-tips   { background: #e8f4fd; }
+
+    .theme-extrinsic .result-header { background: linear-gradient(135deg, #c0392b, #8e1f16); }
+    .theme-extrinsic .result-body   { border-color: #c0392b; }
+    .theme-extrinsic .result-type   { color: #c0392b; }
+    .theme-extrinsic .result-tips   { background: #fdecea; }
+
+    .theme-mixed .result-header { background: linear-gradient(135deg, #7d6ea8, #56488a); }
+    .theme-mixed .result-body   { border-color: #7d6ea8; }
+    .theme-mixed .result-type   { color: #7d6ea8; }
+    .theme-mixed .result-tips   { background: #f0edf9; }
+
+    /* 바 차트 */
+    .bar-wrap { margin-bottom: 6px; }
+    .bar-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .bar-bg {
+      background: #eee;
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.7s cubic-bezier(.4,0,.2,1);
+    }
+    .bar-fill.intrinsic { background: linear-gradient(90deg,#2a80b9,#5ab3e8); }
+    .bar-fill.extrinsic { background: linear-gradient(90deg,#c0392b,#e87070); }
+
+    /* 경고 */
+    .warn {
+      background: #fff8e1;
+      border-left: 4px solid #e8b400;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.87rem;
+      color: #555;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 24px 16px 28px; }
+      .title-bar h1 { font-size: 1.2rem; }
+      td { font-size: 0.85rem; padding: 10px 8px; }
+      .ox-group label { width: 32px; height: 32px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- 제목 -->
+  <div class="title-bar">
+    <div class="accent"></div>
+    <h1>나의 학습동기 성향은?</h1>
+  </div>
+
+  <!-- 학번 / 성명 -->
+  <div class="info-row">
+    <div class="info-field">
+      <label>학번</label>
+      <input type="text" id="student-id" placeholder="예) 20241234" maxlength="12" />
+    </div>
+    <div class="info-field">
+      <label>성명</label>
+      <input type="text" id="student-name" placeholder="이름을 입력하세요" maxlength="20" />
+    </div>
+  </div>
+
+  <!-- 경고 메시지 -->
+  <div class="warn" id="warn-msg"></div>
+
+  <!-- 체크리스트 -->
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>질문</th>
+        <th>O / X</th>
+      </tr>
+    </thead>
+    <tbody id="checklist-body">
+      <!-- 내재적 동기 그룹 -->
+      <tr class="section-divider"><td colspan="3">[ 1–5번: 학습 자체에 대한 흥미 ]</td></tr>
+      <tr>
+        <td>1</td>
+        <td>새로운 것을 배우기 위해 도전을 필요로 하는 수업이나 과제가 좋다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q1" id="q1o" value="O" class="o-radio">
+          <label for="q1o" class="o-label">O</label>
+          <input type="radio" name="q1" id="q1x" value="X" class="x-radio">
+          <label for="q1x" class="x-label">X</label>
+        </div></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>배우는 내용이 다소 어렵더라도 지적인 호기심을 갖게 하는 과목이 좋다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q2" id="q2o" value="O" class="o-radio">
+          <label for="q2o" class="o-label">O</label>
+          <input type="radio" name="q2" id="q2x" value="X" class="x-radio">
+          <label for="q2x" class="x-label">X</label>
+        </div></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>공부할 때 좋은 성적을 받는 것보다 많은 내용을 배우는 것이 더 중요하다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q3" id="q3o" value="O" class="o-radio">
+          <label for="q3o" class="o-label">O</label>
+          <input type="radio" name="q3" id="q3x" value="X" class="x-radio">
+          <label for="q3x" class="x-label">X</label>
+        </div></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>문제가 어려워도 무엇인가 배울 수 있는 문제가 좋다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q4" id="q4o" value="O" class="o-radio">
+          <label for="q4o" class="o-label">O</label>
+          <input type="radio" name="q4" id="q4x" value="X" class="x-radio">
+          <label for="q4x" class="x-label">X</label>
+        </div></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>많은 노력이 필요해도 무언가 배울 수 있는 학습 내용이 좋다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q5" id="q5o" value="O" class="o-radio">
+          <label for="q5o" class="o-label">O</label>
+          <input type="radio" name="q5" id="q5x" value="X" class="x-radio">
+          <label for="q5x" class="x-label">X</label>
+        </div></td>
+      </tr>
+
+      <!-- 외재적 동기 그룹 -->
+      <tr class="section-divider"><td colspan="3">[ 6–10번: 타인 인정 및 성적 지향 ]</td></tr>
+      <tr>
+        <td>6</td>
+        <td>내가 다른 사람보다 공부를 잘 하는 것은 중요하다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q6" id="q6o" value="O" class="o-radio">
+          <label for="q6o" class="o-label">O</label>
+          <input type="radio" name="q6" id="q6x" value="X" class="x-radio">
+          <label for="q6x" class="x-label">X</label>
+        </div></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>내가 다른 사람보다 더 똑똑하다는 것을 보여 주고 싶다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q7" id="q7o" value="O" class="o-radio">
+          <label for="q7o" class="o-label">O</label>
+          <input type="radio" name="q7" id="q7x" value="X" class="x-radio">
+          <label for="q7x" class="x-label">X</label>
+        </div></td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>교수님 질문에 나 혼자 대답하면 기쁘다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q8" id="q8o" value="O" class="o-radio">
+          <label for="q8o" class="o-label">O</label>
+          <input type="radio" name="q8" id="q8x" value="X" class="x-radio">
+          <label for="q8x" class="x-label">X</label>
+        </div></td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>공부를 잘했는데도 교수님이 칭찬을 안 해 주시면 기분이 나쁘다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q9" id="q9o" value="O" class="o-radio">
+          <label for="q9o" class="o-label">O</label>
+          <input type="radio" name="q9" id="q9x" value="X" class="x-radio">
+          <label for="q9x" class="x-label">X</label>
+        </div></td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>가능하면 다른 사람보다 좋은 점수를 받고 싶다</td>
+        <td><div class="ox-group">
+          <input type="radio" name="q10" id="q10o" value="O" class="o-radio">
+          <label for="q10o" class="o-label">O</label>
+          <input type="radio" name="q10" id="q10x" value="X" class="x-radio">
+          <label for="q10x" class="x-label">X</label>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="source">출처: 하대현(2002), Amabile, Hill, Hennessey, &amp; Tighe(1994)</p>
+
+  <button class="btn-submit" onclick="submitChecklist()">결과 확인하기</button>
+
+  <!-- 결과 -->
+  <div id="result"></div>
+
+</div>
+
+<script>
+  const questions = {
+    intrinsic: [1,2,3,4,5],
+    extrinsic:  [6,7,8,9,10]
+  };
+
+  function submitChecklist() {
+    const warnEl = document.getElementById('warn-msg');
+    warnEl.style.display = 'none';
+
+    const sid  = document.getElementById('student-id').value.trim();
+    const name = document.getElementById('student-name').value.trim();
+
+    if (!sid || !name) {
+      warnEl.textContent = '학번과 성명을 모두 입력해 주세요.';
+      warnEl.style.display = 'block';
+      window.scrollTo({top: 0, behavior:'smooth'});
+      return;
+    }
+
+    // 미응답 확인
+    const unanswered = [];
+    for (let i = 1; i <= 10; i++) {
+      const val = document.querySelector(`input[name="q${i}"]:checked`);
+      if (!val) unanswered.push(i);
+    }
+    if (unanswered.length > 0) {
+      warnEl.textContent = `${unanswered.join(', ')}번 문항에 응답하지 않았습니다. 모든 문항에 O 또는 X를 선택해 주세요.`;
+      warnEl.style.display = 'block';
+      // 첫 미응답 문항으로 스크롤
+      const rows = document.querySelectorAll('#checklist-body tr:not(.section-divider)');
+      rows[unanswered[0] - 1]?.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+
+    // 점수 계산
+    let intrinsicScore = 0, extrinsicScore = 0;
+    for (let i = 1; i <= 5;  i++) { if (document.querySelector(`input[name="q${i}"]:checked`).value === 'O') intrinsicScore++; }
+    for (let i = 6; i <= 10; i++) { if (document.querySelector(`input[name="q${i}"]:checked`).value === 'O') extrinsicScore++; }
+
+    showResult(name, intrinsicScore, extrinsicScore);
+  }
+
+  function showResult(name, intrinsic, extrinsic) {
+    const total = 5;
+    const iRatio = Math.round((intrinsic / total) * 100);
+    const eRatio = Math.round((extrinsic / total) * 100);
+
+    let theme, typeText, desc, tips;
+
+    const diff = intrinsic - extrinsic;
+
+    if (diff >= 2) {
+      // 내재적 우세
+      theme = 'theme-intrinsic';
+      typeText = '내재적 동기 우세형';
+      desc = `<strong>${name}</strong> 님은 <strong>배움 자체에서 즐거움과 의미를 찾는 내재적 동기</strong>가 강합니다.<br>
+              지적 호기심과 도전 의식이 학습의 원동력이 되어, 어렵고 복잡한 과제에도 능동적으로 몰입하는 경향이 있습니다.`;
+      tips = `<strong>💡 학습 팁</strong><br>
+              ✅ 관심 분야를 깊이 파고드는 자기주도 학습이 잘 맞습니다.<br>
+              ✅ 성적보다 이해와 성장에 집중하면 장기적 성취가 높아집니다.<br>
+              ✅ 외부 보상이 줄어도 동기가 유지되므로, 스스로 도전 목표를 설정해 보세요.`;
+    } else if (diff <= -2) {
+      // 외재적 우세
+      theme = 'theme-extrinsic';
+      typeText = '외재적 동기 우세형';
+      desc = `<strong>${name}</strong> 님은 <strong>성적, 칭찬, 타인과의 비교 등 외적 보상에서 동기를 얻는 외재적 동기</strong>가 강합니다.<br>
+              목표 의식이 뚜렷하고 경쟁 상황에서 높은 집중력을 발휘하는 경향이 있습니다.`;
+      tips = `<strong>💡 학습 팁</strong><br>
+              ✅ 단기 목표(시험 등)를 설정하고 달성할 때 성취감을 활용하면 효과적입니다.<br>
+              ✅ 비교 대상을 '어제의 나'로 전환하면 지속적 성장에 도움이 됩니다.<br>
+              ✅ 관심 분야를 의도적으로 탐색하며 내재적 동기를 키우는 연습을 해 보세요.`;
+    } else {
+      // 혼합형
+      theme = 'theme-mixed';
+      typeText = '내재·외재 균형형';
+      desc = `<strong>${name}</strong> 님은 <strong>내재적 동기와 외재적 동기를 균형 있게 활용</strong>합니다.<br>
+              학습 자체의 즐거움과 성취·인정에 대한 욕구를 상황에 맞게 유연하게 사용하는 유형입니다.`;
+      tips = `<strong>💡 학습 팁</strong><br>
+              ✅ 두 가지 동기를 상황에 맞게 활용하는 유연성이 강점입니다.<br>
+              ✅ 의미 있는 과목은 깊이 탐구하고, 그렇지 않은 과목은 목표 점수로 효율을 높이세요.<br>
+              ✅ 내재적 동기가 높은 영역을 찾아 미래 진로와 연결해 보세요.`;
+    }
+
+    const resultEl = document.getElementById('result');
+    resultEl.className = theme;
+    resultEl.innerHTML = `
+      <div class="result-header">
+        📊 ${name} 님의 학습동기 성향 결과
+      </div>
+      <div class="result-body">
+        <div class="result-scores">
+          <div class="score-box intrinsic-box">
+            <div class="label">내재적 동기 (1–5번)</div>
+            <div class="value">${intrinsic} / 5</div>
+            <div class="sub">배움·호기심·도전</div>
+          </div>
+          <div class="score-box extrinsic-box">
+            <div class="label">외재적 동기 (6–10번)</div>
+            <div class="value">${extrinsic} / 5</div>
+            <div class="sub">성적·칭찬·비교</div>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-label-row">
+            <span style="color:#2a80b9">내재적 동기</span>
+            <span style="color:#2a80b9">${iRatio}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill intrinsic" style="width:${iRatio}%"></div></div>
+          <div class="bar-label-row">
+            <span style="color:#c0392b">외재적 동기</span>
+            <span style="color:#c0392b">${eRatio}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill extrinsic" style="width:${eRatio}%"></div></div>
+        </div>
+
+        <div class="result-type">🎯 ${typeText}</div>
+        <div class="result-desc">${desc}</div>
+        <div class="result-tips">${tips}</div>
+      </div>
+    `;
+    resultEl.style.display = 'block';
+    resultEl.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+</script>
+</body>
+</html>
